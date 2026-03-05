@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Register — Expenso AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { 'primary-green': '#10b981' } }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <!-- header -->
+  <header class="sticky top-0 z-10 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-800 hover:text-primary-green">₹ Expenso AI</a>
+      <nav class="space-x-4 text-sm">
+        <a href="{{ url_for('home') }}" class="text-gray-600 hover:text-primary-green">Home</a>
+        <a href="{{ url_for('login') }}" class="text-gray-600 hover:text-primary-green">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- content -->
+  <main class="min-h-[calc(100vh-6rem)] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+      <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Create Your Account</h2>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-4 space-y-2">
+            {% for cat, msg in messages %}
+              <div class="px-3 py-2 rounded {{ 'bg-green-50 text-green-700' if cat=='success' else 'bg-red-50 text-red-700' }}">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      
+      <form method="POST" action="{{ url_for('register') }}" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+          <input name="username" required type="text" placeholder="Choose a username"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-green">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input name="password" required type="password" placeholder="Create a password"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-green">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Income (₹)</label>
+          <input name="income" type="number" step="0.01" placeholder="e.g., 50000 (Optional — helps with budgets)"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-green">
+        </div>
+
+        <div class="flex items-center justify-between">
+          <button type="submit" class="bg-primary-green text-white font-semibold px-6 py-2 rounded-lg hover:bg-green-600">Register</button>
+          <a href="{{ url_for('login') }}" class="text-sm text-gray-600 hover:text-primary-green">Already have an account?</a>
+        </div>
+      </form>
+    </div>
+  </main>
+  <div id="floating-chat-container" class="fixed bottom-6 right-6 z-50">
+      <button id="chat-toggle-btn" class="bg-primary-green text-white w-14 h-14 rounded-full shadow-xl hover:bg-green-600 transition duration-300 flex items-center justify-center focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </button>
+
+      <div id="chat-window" class="bg-white rounded-lg shadow-2xl w-80 h-96 flex flex-col hidden mt-4 border border-gray-200">
+          <header class="bg-primary-green text-white p-3 rounded-t-lg flex justify-between items-center">
+              <h4 class="font-semibold">Expenso AI Assistant</h4>
+              <button onclick="document.getElementById('chat-window').classList.add('hidden')" class="text-white hover:text-gray-100">&times;</button>
+          </header>
+            
+          <div id="base-chat-box" class="flex-1 p-3 overflow-y-auto text-sm space-y-2" style="background:#fafafa;">
+              <div class="text-gray-600"><strong>AI:</strong> Hey! How can I assist you with your finances today? Try asking about your **spending trend** or where to **save**.</div>
+          </div>
+
+          <div class="p-3 border-t">
+              <div class="flex gap-2">
+                  <input id="base-chat-input" class="flex-1 border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-green" placeholder="Ask a saving question..." />
+                  <button id="base-chat-btn" class="bg-primary-green text-white px-3 py-1 rounded hover:bg-green-600">Send</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+      const toggleBtn = document.getElementById('chat-toggle-btn');
+      const chatWindow = document.getElementById('chat-window');
+      const chatBox = document.getElementById('base-chat-box');
+      const chatInput = document.getElementById('base-chat-input');
+      const chatBtn = document.getElementById('base-chat-btn');
+
+      // Toggle visibility of the chat window
+      toggleBtn.addEventListener('click', () => {
+          chatWindow.classList.toggle('hidden');
+          if (!chatWindow.classList.contains('hidden')) {
+              chatInput.focus();
+          }
+      });
+
+      // Function to append message to the chat box
+      function appendBaseChat(user, text) {
+          const el = document.createElement('div');
+          el.innerHTML = `<strong>${user}:</strong> ${text}`;
+          chatBox.appendChild(el);
+          chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Handle sending the message
+      chatBtn.addEventListener('click', sendMessage);
+      chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+              sendMessage();
+          }
+      });
+
+      async function sendMessage() {
+          const msg = chatInput.value.trim();
+          if (!msg) return;
+
+          appendBaseChat('You', msg);
+          chatInput.value = '';
+
+          try {
+              // Use the existing /api/ai/chat endpoint
+              const res = await fetch('/api/ai/chat', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ message: msg })
+              });
+              const j = await res.json();
+              appendBaseChat('AI', j.reply);
+          } catch (error) {
+              appendBaseChat('AI', 'Sorry, I ran into an error trying to process that.');
+              console.error('Chat error:', error);
+          }
+      }
+  });
+  </script>
+</body>
+</html>

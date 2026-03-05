@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-6 py-6">
+
+  <h1 class="text-3xl font-bold mb-6">Welcome, {{ session.get('username','') }}</h1>
+
+  <!-- summary -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="p-4 bg-white rounded shadow">
+      <div class="text-sm text-gray-500">Total Income</div>
+      <div class="text-2xl font-bold text-green-600">₹ {{ "{:,.2f}".format(income_total or 0) }}</div>
+    </div>
+    <div class="p-4 bg-white rounded shadow">
+      <div class="text-sm text-gray-500">Total Expense</div>
+      <div class="text-2xl font-bold text-red-600">₹ {{ "{:,.2f}".format(expense_total or 0) }}</div>
+    </div>
+    <div class="p-4 bg-white rounded shadow">
+      <div class="text-sm text-gray-500">Net Balance</div>
+      <div class="text-2xl font-bold {% if net_balance >= 0 %}text-green-600{% else %}text-red-600{% endif %}">₹ {{ "{:,.2f}".format(net_balance or 0) }}</div>
+    </div>
+  </div>
+
+  <!-- main grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white p-6 rounded shadow">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Expense Distribution</h2>
+        <small class="text-gray-500">Shows how your expenses are split by category</small>
+      </div>
+
+      <div style="height:420px;">
+        <canvas id="expenseChart"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded shadow">
+      <h3 class="font-semibold mb-3">AI Forecast & Trend</h3>
+      <div style="height:180px;">
+        <canvas id="trendChart"></canvas>
+      </div>
+
+     
+
+     
+    </div>
+  </div>
+
+  <!-- categories + transactions -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+    <div class="lg:col-span-2 bg-white p-6 rounded shadow">
+      <h3 class="mb-4 font-semibold">Recent Transactions</h3>
+      <table class="w-full text-left">
+        <thead class="text-sm text-gray-500">
+          <tr><th>Date</th><th>Category</th><th>Amount (₹)</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+            <tr class="border-t">
+              <td class="py-2">{{ t.date.strftime('%Y-%m-%d') }}</td>
+              
+              <td>{{ t.category.name }}</td>
+              <td class="text-right">₹ {{ "{:,.2f}".format(t.amount) }}</td>
+              <td class="text-right">
+                <button class="text-red-600 text-sm deleteBtn" data-id="{{ t.id }}">Delete</button>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="py-4 text-gray-500">No transactions yet. <a href="{{ url_for('add_transaction') }}" class="text-primary-green">Add transaction</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white p-6 rounded shadow">
+      <h3 class="mb-3 font-semibold">Category Totals</h3>
+      {% if chart_labels and chart_data %}
+        {% set total = chart_data|sum %}
+        {% for i in range(chart_labels|length) %}
+          {% set label = chart_labels[i] %}
+          {% set v = chart_data[i] %}
+          <div class="flex justify-between items-center py-2 border-b">
+            <div><span class="inline-block w-3 h-3 rounded mr-2" style="background: {{ ['#3b82f6','#f97316','#ef4444','#10b981','#8b5cf6','#f59e0b','#06b6d4','#e11d48','#6366f1','#84cc16'][loop.index0 % 10] }}"></span>{{ label }}</div>
+            <div>₹ {{ "{:,.2f}".format(v) }}</div>
+          </div>
+        {% endfor %}
+        <div class="mt-3 text-sm text-gray-500">Total: ₹ {{ "{:,.2f}".format(total) }}</div>
+      {% else %}
+        <div class="text-gray-500">No category totals yet</div>
+      {% endif %}
+      <div class="mt-4">
+        <a href="{{ url_for('manage_categories') }}" class="text-primary-green">Manage categories</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const pieLabels = {{ chart_labels|tojson|safe }};
+const pieData = {{ chart_data|tojson|safe }}.map(v => Number(v)||0);
+const palette = ['#3b82f6','#f97316','#ef4444','#10b981','#8b5cf6','#f59e0b','#06b6d4','#e11d48','#6366f1','#84cc16'];
+
+const ctxPie = document.getElementById('expenseChart').getContext('2d');
+new Chart(ctxPie, {
+  type: 'pie',
+  data: { labels: pieLabels, datasets: [{ data: pieData, backgroundColor: pieLabels.map((_,i)=>palette[i%palette.length]) }] },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right'}}}
+});
+
+// trend chart
+const trendLabels = {{ trend_labels|tojson|safe }};
+const trendValues = {{ trend_values|tojson|safe }};
+const ctxLine = document.getElementById('trendChart').getContext('2d');
+new Chart(ctxLine, {
+  type: 'line',
+  data: { labels: trendLabels, datasets: [{ label:'Monthly spending', data: trendValues, fill:false, borderColor:'#10b981' }]},
+  options: { responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true}} }
+});
+
+// load predictions
+async function loadPredictions(){
+  const r = await fetch('/api/ai/predict_next_month');
+  const j = await r.json();
+  const sum = j.predictions.reduce((a,b)=>a + (b.predicted_next_month||0),0);
+  document.getElementById('predSummary').innerHTML = `<strong>Predicted next month total:</strong> ₹${sum.toFixed(2)}`;
+}
+loadPredictions();
+
+
+
+// delete handlers
+document.querySelectorAll('.deleteBtn').forEach(btn=>{
+  btn.addEventListener('click', async ()=> {
+    if(!confirm('Delete this transaction?')) return;
+    const id = btn.dataset.id;
+    const r = await fetch(`/delete_transaction/${id}`, {method:'POST'});
+    if(r.ok){
+      location.reload();
+    } else {
+      alert('Could not delete');
+    }
+  });
+});
+</script>
+
+{% endblock %}

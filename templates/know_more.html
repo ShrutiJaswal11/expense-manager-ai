@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Know More | Expenso AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary-green': '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-10 bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-800 hover:text-primary-green transition duration-300">
+        Expenso AI
+      </a>
+
+      <nav class="space-x-6 text-sm font-medium">
+        <a href="{{ url_for('home') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Home</a>
+        <a href="{{ url_for('contact') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Contact/Query</a>
+        <a href="{{ url_for('login') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Login</a>
+        <a href="{{ url_for('register') }}" class="bg-primary-green text-white px-4 py-2 rounded-full hover:bg-green-600 transition duration-300">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="py-16">
+    <div class="max-w-5xl mx-auto px-4 text-center">
+      <h1 class="text-4xl font-bold text-gray-800 mb-6">Know More About Expenso AI</h1>
+      <p class="text-lg text-gray-600 mb-10">
+        Expenso AI helps you manage your personal finances smartly with predictive analytics. 
+        It learns your spending habits and gives insights on how to save more — from tracking 
+        monthly expenses to forecasting your upcoming budgets.  
+        <br><br>
+        Designed with simplicity and security in mind, it’s your **AI-powered financial partner** 
+        that thinks ahead for you.  
+        If you have any feedback or queries, feel free to contact us below. 💬
+      </p>
+
+      <!-- FAQ SECTION -->
+<div class="max-w-4xl mx-auto mt-16">
+  <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Frequently Asked Questions</h2>
+
+  {% for section, items in faqs.items() %}
+    <h3 class="text-2xl font-semibold text-gray-800 mt-10 mb-4">{{ section }}</h3>
+
+    <div class="space-y-4">
+      {% for item in items %}
+        <div 
+          class="bg-white shadow-md rounded-lg p-5 cursor-pointer transition-all duration-300 hover:shadow-lg"
+          onclick="toggleFAQ('{{ section }}{{ loop.index }}')"
+        >
+          <h3 class="text-lg font-semibold text-gray-800 flex justify-between items-center">
+            {{ item.question }}
+            <span class="text-primary-green font-bold text-xl">+</span>
+          </h3>
+
+          <p 
+            id="faq{{ section }}{{ loop.index }}" 
+            class="mt-3 text-gray-600 hidden"
+          >
+            {{ item.answer }}
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+  function toggleFAQ(id) {
+    let answer = document.getElementById("faq" + id);
+    answer.classList.toggle("hidden");
+  }
+</script>
+
+
+    </div>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-6">
+    <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+      &copy; 2025 Expenso AI. All rights reserved. | <a href="{{ url_for('contact') }}" class="underline">Contact Us</a>
+    </div>
+  </footer>
+  <div id="floating-chat-container" class="fixed bottom-6 right-6 z-50">
+      <button id="chat-toggle-btn" class="bg-primary-green text-white w-14 h-14 rounded-full shadow-xl hover:bg-green-600 transition duration-300 flex items-center justify-center focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </button>
+
+      <div id="chat-window" class="bg-white rounded-lg shadow-2xl w-80 h-96 flex flex-col hidden mt-4 border border-gray-200">
+          <header class="bg-primary-green text-white p-3 rounded-t-lg flex justify-between items-center">
+              <h4 class="font-semibold">Expenso AI Assistant</h4>
+              <button onclick="document.getElementById('chat-window').classList.add('hidden')" class="text-white hover:text-gray-100">&times;</button>
+          </header>
+            
+          <div id="base-chat-box" class="flex-1 p-3 overflow-y-auto text-sm space-y-2" style="background:#fafafa;">
+              <div class="text-gray-600"><strong>AI:</strong> Hey! How can I assist you with your finances today? Try asking about your **spending trend** or where to **save**.</div>
+          </div>
+
+          <div class="p-3 border-t">
+              <div class="flex gap-2">
+                  <input id="base-chat-input" class="flex-1 border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-green" placeholder="Ask a saving question..." />
+                  <button id="base-chat-btn" class="bg-primary-green text-white px-3 py-1 rounded hover:bg-green-600">Send</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+      const toggleBtn = document.getElementById('chat-toggle-btn');
+      const chatWindow = document.getElementById('chat-window');
+      const chatBox = document.getElementById('base-chat-box');
+      const chatInput = document.getElementById('base-chat-input');
+      const chatBtn = document.getElementById('base-chat-btn');
+
+      // Toggle visibility of the chat window
+      toggleBtn.addEventListener('click', () => {
+          chatWindow.classList.toggle('hidden');
+          if (!chatWindow.classList.contains('hidden')) {
+              chatInput.focus();
+          }
+      });
+
+      // Function to append message to the chat box
+      function appendBaseChat(user, text) {
+          const el = document.createElement('div');
+          el.innerHTML = `<strong>${user}:</strong> ${text}`;
+          chatBox.appendChild(el);
+          chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Handle sending the message
+      chatBtn.addEventListener('click', sendMessage);
+      chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+              sendMessage();
+          }
+      });
+
+      async function sendMessage() {
+          const msg = chatInput.value.trim();
+          if (!msg) return;
+
+          appendBaseChat('You', msg);
+          chatInput.value = '';
+
+          try {
+              // Use the existing /api/ai/chat endpoint
+              const res = await fetch('/api/ai/chat', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ message: msg })
+              });
+              const j = await res.json();
+              appendBaseChat('AI', j.reply);
+          } catch (error) {
+              appendBaseChat('AI', 'Sorry, I ran into an error trying to process that.');
+              console.error('Chat error:', error);
+          }
+      }
+  });
+  </script>
+</body>
+</html>

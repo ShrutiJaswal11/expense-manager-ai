@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Budget Analysis | ₹</title>
+</head>
+<body>
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-3xl font-extrabold text-ai-blue mb-6">AI Predictive Budget Analysis</h2>
+
+{% if ml_results.prediction_status != 'Success' %}
+    <!-- Insufficient Data Message -->
+    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-xl shadow-lg" role="alert">
+        <p class="font-bold">Data Required for Prediction:</p>
+        <p>{{ ml_results.prediction_status }}</p>
+        <p class="text-sm mt-2">Please log transactions for at least 3 distinct months and check back later.</p>
+    </div>
+{% else %}
+    
+    <!-- Summary Card -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-ai-blue">
+            <p class="text-sm font-medium text-gray-500">Your Monthly Income</p>
+            <p class="text-2xl font-bold mt-1 text-gray-800">₹{{ "{:,.2f}".format(ml_results.monthly_income) }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-expense-red">
+            <p class="text-sm font-medium text-gray-500">AI Forecasted Expense (Next Month)</p>
+            <p class="text-2xl font-bold mt-1 text-expense-red">₹{{ "{:,.2f}".format(ml_results.forecast_amount) }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-income-green">
+            <p class="text-sm font-medium text-gray-500">Predicted Net Savings</p>
+            <p class="text-2xl font-bold mt-1 text-income-green">₹{{ "{:,.2f}".format(ml_results.monthly_income - ml_results.forecast_amount) }}</p>
+        </div>
+    </div>
+
+    <!-- Recommendation Section -->
+    <div class="bg-white p-6 rounded-xl shadow-2xl mb-8 border-t-8 border-ai-blue">
+        <div class="flex items-center space-x-4 mb-4">
+            <svg class="w-8 h-8 text-ai-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1v-3M12 4v4m0 12v4m-9.5-8h19"></path></svg>
+            <h3 class="text-2xl font-bold text-gray-800">Actionable Budget Recommendations</h3>
+        </div>
+
+        {% if ml_results.recommendation_details %}
+            <p class="text-lg text-gray-700 mb-6">Based on your income and spending history, the AI suggests the following optimization plan to achieve higher savings:</p>
+            
+            <ul class="space-y-4">
+                {% for detail in ml_results.recommendation_details %}
+                <li class="p-4 border border-blue-200 bg-blue-50 rounded-lg flex justify-between items-center transition duration-300 hover:shadow-md">
+                    <div class="text-lg font-semibold text-ai-blue">
+                        Target Category: {{ detail.category }}
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Avg. Monthly Spend:</p>
+                        <p class="text-xl font-extrabold text-expense-red">₹{{ "{:,.2f}".format(detail.current_average) }}</p>
+                        <p class="mt-2 text-sm text-gray-600">Recommended Reduction:</p>
+                        <p class="text-xl font-extrabold text-income-green">- ₹{{ "{:,.2f}".format(detail.reduction_amount) }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-lg text-income-green font-semibold">Your predicted savings are currently healthy. Keep up the good work!</p>
+        {% endif %}
+    </div>
+
+    <!-- Data Context Table -->
+    <div class="bg-gray-50 p-6 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Transactions (For Context)</h3>
+        <table class="min-w-full divide-y divide-gray-200">
+            <!-- Table Header -->
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount (₹)</th>
+                </tr>
+            </thead>
+            <!-- Table Body -->
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for transaction in recent_transactions %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ transaction.date.strftime('%d %b, %Y') }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ transaction.description }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ transaction.category.name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold 
+                        {% if transaction.type == 'Expense' %}text-expense-red{% else %}text-income-green{% endif %}">
+                        {{ '-' if transaction.type == 'Expense' else '+' }}₹{{ "{:,.2f}".format(transaction.amount) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% endif %}
+
+{% endblock %}
+</body>
+</html>

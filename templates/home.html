@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Expense Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .animate-fadeIn {
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary-green': '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <!-- HEADER / NAV -->
+  <header class="sticky top-0 z-10 bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-800 hover:text-primary-green transition duration-300">
+        Expenso AI
+      </a>
+
+      <nav class="space-x-6 text-sm font-medium">
+        <!-- Know More scrolls to the section on same page -->
+        <a href="{{ url_for('know_more') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Know More</a>
+
+
+        <!-- Contact/Query leads to contact route (optional standalone page) -->
+        <a href="{{ url_for('contact') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Contact/Query</a>
+
+        <!-- Auth links -->
+        <a href="{{ url_for('login') }}" class="text-gray-600 hover:text-primary-green transition duration-300">Login</a>
+        <a href="{{ url_for('register') }}" class="bg-primary-green text-white px-4 py-2 rounded-full hover:bg-green-600 transition duration-300">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="min-h-[calc(100vh-6rem)]">
+    <!-- HERO -->
+    <section class="pt-20 pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
+        <p class="text-lg font-semibold text-primary-green mb-3 animate-fadeIn">FINALLY, AN EXPENSE MANAGER THAT THINKS.</p>
+
+        <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 mb-6 leading-tight animate-fadeIn">
+          Predictive Budgeting <br class="hidden md:inline"> Built for Your <span class="text-primary-green">Expenses.</span>
+        </h1>
+
+        <p class="text-lg md:text-xl text-gray-600 mb-10 max-w-4xl animate-fadeIn">
+          Stop guessing where your money goes. Our Machine Learning engine analyzes your spending habits to proactively tell you <strong>where to spend less</strong> and help you meet your savings goals.
+        </p>
+
+        <div class="animate-fadeIn">
+          <a href="{{ url_for('register') }}" class="bg-primary-green hover:bg-green-600 text-white font-bold py-4 px-10 rounded-full shadow-xl transition duration-300 transform hover:scale-105 text-lg">
+            Get Started Now
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="how-it-works" class="py-16 bg-white border-t border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl font-bold text-gray-800 mb-12">How Expenso AI Works</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div class="p-6 rounded-xl border border-gray-200 hover:shadow-2xl transition duration-300 ease-in-out transform hover:-translate-y-1">
+            <svg class="w-12 h-12 text-primary-green mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">Manual Entry in ₹</h3>
+            <p class="text-gray-600">Securely log all your income and expenses using our simple interface. Data is stored locally and securely using SQLite.</p>
+          </div>
+
+          <div class="p-6 rounded-xl border border-gray-200 hover:shadow-2xl transition duration-300 ease-in-out transform hover:-translate-y-1">
+            <svg class="w-12 h-12 text-primary-green mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6a1 1 0 011-1h4a1 1 0 011 1v13m-10 0h10a2 2 0 002-2V7a2 2 0 00-2-2H9a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">Dynamic Visualization</h3>
+            <p class="text-gray-600">See your spending immediately. Pie charts update automatically based on the categories you enter, giving instant clarity.</p>
+          </div>
+
+          <div class="p-6 rounded-xl border border-gray-200 hover:shadow-2xl transition duration-300 ease-in-out transform hover:-translate-y-1">
+            <svg class="w-12 h-12 text-primary-green mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1v-3m-6.5-7a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM3.5 10.5h.01M20.5 10.5h.01M7.5 13.5l2-2 4 4 2-2M12 4v4m0 12v4"></path></svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">AI Budget Advice (Phase 2)</h3>
+            <p class="text-gray-600">Our predictive models generate personalized advice: "Reduce Dining Out by ₹1,500" to reach your financial goals.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="bg-gray-800 text-white py-6">
+    <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+      &copy; 2025 Expenso AI. All rights reserved. | <a href="{{ url_for('contact') }}" class="underline">Contact Us</a>
+    </div>
+  </footer>
+
+  <div id="floating-chat-container" class="fixed bottom-6 right-6 z-50">
+      <button id="chat-toggle-btn" class="bg-primary-green text-white w-14 h-14 rounded-full shadow-xl hover:bg-green-600 transition duration-300 flex items-center justify-center focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </button>
+
+      <div id="chat-window" class="bg-white rounded-lg shadow-2xl w-80 h-96 flex flex-col hidden mt-4 border border-gray-200">
+          <header class="bg-primary-green text-white p-3 rounded-t-lg flex justify-between items-center">
+              <h4 class="font-semibold">Expenso AI Assistant</h4>
+              <button onclick="document.getElementById('chat-window').classList.add('hidden')" class="text-white hover:text-gray-100">&times;</button>
+          </header>
+            
+          <div id="base-chat-box" class="flex-1 p-3 overflow-y-auto text-sm space-y-2" style="background:#fafafa;">
+              <div class="text-gray-600"><strong>AI:</strong> Hey! How can I assist you with your finances today? Try asking about your **spending trend** or where to **save**.</div>
+          </div>
+
+          <div class="p-3 border-t">
+              <div class="flex gap-2">
+                  <input id="base-chat-input" class="flex-1 border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-green" placeholder="Ask a saving question..." />
+                  <button id="base-chat-btn" class="bg-primary-green text-white px-3 py-1 rounded hover:bg-green-600">Send</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+      const toggleBtn = document.getElementById('chat-toggle-btn');
+      const chatWindow = document.getElementById('chat-window');
+      const chatBox = document.getElementById('base-chat-box');
+      const chatInput = document.getElementById('base-chat-input');
+      const chatBtn = document.getElementById('base-chat-btn');
+
+      // Toggle visibility of the chat window
+      toggleBtn.addEventListener('click', () => {
+          chatWindow.classList.toggle('hidden');
+          if (!chatWindow.classList.contains('hidden')) {
+              chatInput.focus();
+          }
+      });
+
+      // Function to append message to the chat box
+      function appendBaseChat(user, text) {
+          const el = document.createElement('div');
+          el.innerHTML = `<strong>${user}:</strong> ${text}`;
+          chatBox.appendChild(el);
+          chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Handle sending the message
+      chatBtn.addEventListener('click', sendMessage);
+      chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+              sendMessage();
+          }
+      });
+
+      async function sendMessage() {
+          const msg = chatInput.value.trim();
+          if (!msg) return;
+
+          appendBaseChat('You', msg);
+          chatInput.value = '';
+
+          try {
+              // Use the existing /api/ai/chat endpoint
+              const res = await fetch('/api/ai/chat', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ message: msg })
+              });
+              const j = await res.json();
+              appendBaseChat('AI', j.reply);
+          } catch (error) {
+              appendBaseChat('AI', 'Sorry, I ran into an error trying to process that.');
+              console.error('Chat error:', error);
+          }
+      }
+  });
+  </script>
+
+</body>
+</html>
